@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>CBET Offline – iPhone Standalone</title>
+  <style>
+    :root{
+      --bg:#000; --fg:#fff; --muted:#9ca3af; --card:#0b0b0b; --border:#333; --accent:#3b82f6; --ok:#22c55e; --bad:#ef4444;
+      --tap:56px; /* iOS-friendly target size */
+    }
+    html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:17px/1.4 -apple-system,system-ui,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial}
+    *{box-sizing:border-box;-webkit-tap-highlight-color: transparent}
+    .wrap{min-height:100vh;display:flex;flex-direction:column}
+    header{position:sticky;top:0;z-index:10;padding:12px 16px;border-bottom:1px solid var(--border);background:rgba(0,0,0,.85);backdrop-filter:saturate(180%) blur(8px);display:flex;gap:10px;align-items:center}
+    .title{font-weight:800;font-size:18px}
+    .chip{font-size:12px;padding:4px 8px;border:1px solid var(--border);border-radius:999px;background:#0f0f0f;color:var(--muted)}
+    .sp{flex:1}
+    main{flex:1;display:block;padding:14px;max-width:900px;margin:0 auto;width:100%}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin:10px 0}
+    h3.q{margin:8px 0 6px;font-size:19px}
+    .grid{display:grid;gap:10px}
+    .opt{display:block;text-align:left;padding:14px;border-radius:12px;background:#101010;border:1px solid var(--border);color:#fff;min-height:var(--tap)}
+    .opt.correct{background:rgba(34,197,94,.12);border-color:var(--ok);color:#86efac}
+    .opt.incorrect{background:rgba(239,68,68,.15);border-color:var(--bad);color:#fecaca}
+    .bar{height:8px;background:#101010;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+    .bar>div{height:100%;background:var(--accent)}
+    .toolbar{position:sticky;bottom:0;z-index:10;background:rgba(0,0,0,.85);backdrop-filter:saturate(180%) blur(8px);border-top:1px solid var(--border);display:flex;gap:10px;padding:10px}
+    .btn{flex:1;display:inline-flex;justify-content:center;align-items:center;min-height:var(--tap);padding:12px;border-radius:12px;border:1px solid var(--border);background:#121212;color:#fff;font-weight:600}
+    .btn:disabled{opacity:.5}
+    .btn.primary{background:#1f2937}
+    .btn.ok{background:#064e3b;border-color:#065f46}
+    .btn.warn{background:#3b0a0a;border-color:#7f1d1d}
+    .row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+    .small{font-size:12px;color:var(--muted)}
+    .actions{display:flex;gap:10px;flex-wrap:wrap}
+    .ghost{background:#0f0f0f}
+    .hidden{display:none}
+    .pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;border:1px solid var(--border);padding:4px 8px;border-radius:999px;background:#0f0f0f;color:var(--muted)}
+  .wrap {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center; /* vertical centering */
+  align-items: center;     /* horizontal centering */
+  padding: 14px;
+  max-width: 900px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+
+body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center; /* center the whole block vertically */
+  align-items: center;
+  min-height: 100vh;
+  margin: 0;
+}
+
+.container {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 10px; /* spacing between header, question, and footer */
+}
+
+header, .quiz-header {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.progress {
+  position: static;
+  margin-top: 10px;
+}
+
+
+body {
+  padding-top: 70px; /* push content slightly down */
+  box-sizing: border-box;
+}
+
+
+/* ===== Modern dark aesthetic (glass + soft shadows) ===== */
+:root{
+  --bg:#0a0a0a;
+  --bg2:#0c0c0c;
+  --card:#101012;
+  --card2:#0f1115;
+  --fg:#e5e7eb;
+  --muted:#a1a1aa;
+  --border:rgba(255,255,255,.08);
+  --accent:#60a5fa;
+  --ok:#22c55e;
+  --bad:#ef4444;
+  --warn:#f59e0b;
+  --ring: rgba(96,165,250,.55);
+  --tap:56px;
+  --radius:16px;
+  --shadow: 0 10px 30px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.03);
+}
+
+/* gradient background with subtle noise */
+html, body {
+  background: radial-gradient(1200px 600px at 50% -10%, #111827 0%, #0b0b0b 50%, #000 100%);
+  color: var(--fg);
+  font: 16px/1.45 -apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* container block centered with gentle gap */
+.wrap {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+body {
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  min-height:100vh;
+  margin:0;
+  padding-top:70px; /* keep your requested offset */
+}
+
+/* header & toolbar as glass panels */
+header, .toolbar {
+  backdrop-filter: saturate(160%) blur(10px);
+  -webkit-backdrop-filter: saturate(160%) blur(10px);
+  background: linear-gradient(180deg, rgba(17,24,39,.75), rgba(12,12,12,.6));
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  border-radius: 20px;
+  margin: 8px auto;
+  max-width: 900px;
+  width: min(94vw, 900px);
+}
+
+header {
+  position: sticky;
+  top: 14px;
+  z-index: 20;
+  padding: 10px 14px;
+  gap: 12px;
+  display:flex;
+  align-items:center;
+}
+.title {
+  font-weight: 800;
+  font-size: 18px;
+  letter-spacing: .2px;
+}
+.chip {
+  font-size: 12px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: rgba(255,255,255,.03);
+  color: var(--muted);
+}
+.sp { flex:1 }
+
+main {
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  padding: 18px;
+  width: 100%;
+}
+
+#mount > .card, .card {
+  background: linear-gradient(180deg, var(--card), var(--card2));
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin: 10px 0;
+  width: min(94vw, 900px);
+  box-shadow: var(--shadow);
+}
+
+h3.q {
+  margin: 8px 0 10px;
+  font-size: 20px;
+  letter-spacing: .2px;
+}
+
+/* answer options as elevated buttons */
+.grid {
+  display:grid;
+  gap: 12px;
+}
+.opt {
+  display:block;
+  width:100%;
+  text-align:left;
+  min-height: var(--tap);
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: linear-gradient(180deg, #0e0f12, #0b0c0f);
+  color:#e5e7eb;
+  box-shadow: 0 1px 0 rgba(255,255,255,.02), 0 6px 18px rgba(0,0,0,.35);
+  transition: transform .06s ease, box-shadow .2s ease, border-color .2s ease;
+}
+.opt:active { transform: translateY(1px) }
+.opt:hover { border-color: rgba(255,255,255,.14) }
+.opt.correct {
+  background: linear-gradient(180deg, rgba(34,197,94,.18), rgba(34,197,94,.12));
+  border-color: rgba(34,197,94,.6);
+  color: #bbf7d0;
+  box-shadow: 0 0 0 2px rgba(34,197,94,.15);
+}
+.opt.incorrect {
+  background: linear-gradient(180deg, rgba(239,68,68,.22), rgba(239,68,68,.12));
+  border-color: rgba(239,68,68,.6);
+  color: #fecaca;
+  box-shadow: 0 0 0 2px rgba(239,68,68,.12);
+}
+
+/* progress bar with animation */
+.bar {
+  height: 10px;
+  background: rgba(255,255,255,.04);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.04);
+}
+.bar>div {
+  height:100%;
+  background: linear-gradient(90deg, #3b82f6, #60a5fa);
+  transition: width .3s ease;
+}
+
+/* toolbar */
+.toolbar {
+  position: sticky;
+  bottom: 14px;
+  display:flex;
+  gap: 12px;
+  padding: 10px;
+}
+.btn {
+  flex:1;
+  display:inline-flex;
+  justify-content:center;
+  align-items:center;
+  min-height: var(--tap);
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: linear-gradient(180deg, #111318, #0e0f12);
+  color: #e5e7eb;
+  font-weight: 700;
+  letter-spacing:.25px;
+  box-shadow: 0 1px 0 rgba(255,255,255,.02), 0 8px 22px rgba(0,0,0,.5);
+  transition: transform .06s ease, box-shadow .2s ease, border-color .2s ease, background .2s ease;
+}
+.btn:active { transform: translateY(1px) }
+.btn:disabled { opacity:.5 }
+.btn.primary { background: linear-gradient(180deg, #14213d, #0f172a) }
+.btn.ok { background: linear-gradient(180deg, #064e3b, #052e2a); border-color: rgba(34,197,94,.5) }
+.btn.warn { background: linear-gradient(180deg, #3b0a0a, #1f0a0a); border-color: rgba(239,68,68,.5) }
+.btn.ghost { background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02)) }
+
+/* focus ring for accessibility */
+button:focus-visible, .opt:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--ring);
+}
+
+/* chips / pills */
+.pill {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  font-size:12px;
+  border:1px solid var(--border);
+  padding:6px 10px;
+  border-radius:999px;
+  background: rgba(255,255,255,.03);
+  color: var(--muted);
+}
+
+/* small text */
+.small { color: var(--muted); font-size: 13px }
+
+/* animations respect reduced motion */
+@media (prefers-reduced-motion: reduce){
+  * { transition: none !important; animation: none !important; }
+}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="title">CBET Offline — iPhone</div>
+    <span class="chip" id="poolChip">Pool: …</span>
+    <div class="sp"></div>
+    <button id="btnSave" class="btn ghost" style="flex:0 0 auto;min-height:36px;padding:6px 10px">Save</button>
+    <button id="btnReset" class="btn ghost" style="flex:0 0 auto;min-height:36px;padding:6px 10px">Reset</button>
+  </header>
+  <main>
+    <div id="mount"></div>
+  </main>
+  <div class="toolbar">
+    <button id="btnPrev" class="btn">Previous</button>
+    <button id="btnNext" class="btn primary">Next</button>
+    <button id="btnFinish" class="btn ok">Finish</button>
+  </div>
+</div>
+<script>
+/*************** Utilities ***************/
+const $ = s => document.querySelector(s);
+function nowISO(){ return new Date().toISOString() }
+function seededShuffle(a, seed){ const out=a.slice(); let t=seed>>>0; const r=()=>{ t+=0x6D2B79F5; t=Math.imul(t^t>>>15,t|1); t^=t+Math.imul(t^t>>>7,61|0); return ((t^t>>>14)>>>0)/4294967296; }; for(let i=out.length-1;i>0;i--){const j=Math.floor(r()*(i+1)); [out[i],out[j]]=[out[j],out[i]];} return out; }
+function getSeed(){ if(window.crypto && crypto.getRandomValues){ const b=new Uint32Array(1); crypto.getRandomValues(b); return b[0]||Date.now()>>>0; } return (Date.now() ^ Math.floor(Math.random()*1e9))>>>0; }
+
+/*************** Fixed Unique Question Pool (practice-style) ***************/
+function make(domain, q, correct, wrongs, expl){ return { domain, q, choices:[correct, ...wrongs], correctIndex:0, explanation: expl }; }
+const POOL = [
+  // A&P (15)
+  make('Anatomy & Physiology','Normal arterial blood pH is:','7.35–7.45',['7.00–7.25','7.25–7.35','7.45–7.55'],'Arterial blood is slightly alkaline.'),
+  make('Anatomy & Physiology','Primary pacemaker of the heart:','SA node',['AV node','Bundle of His','Purkinje fibers'],'SA node initiates the heartbeat.'),
+  make('Anatomy & Physiology','Pulmonary veins carry:','Oxygenated blood to the left atrium',['Deoxygenated blood to lungs','Venous blood to right atrium','Blood to systemic arteries'],'Pulmonary veins return oxygenated blood.'),
+  make('Anatomy & Physiology','Afferent neurons carry signals:','From receptors to the CNS',['From CNS to muscles','Within spinal cord only','Only balance signals'],'Afferent = sensory.'),
+  make('Anatomy & Physiology','Hyperkalemia is classically associated with:','Peaked T waves',['ST elevation only','U waves','Delta waves'],'Elevated K+ peaks T waves.'),
+  make('Anatomy & Physiology','Major gas exchange occurs in the:','Alveoli',['Bronchi','Trachea','Pleura'],'Thin-walled alveoli maximize diffusion.'),
+  make('Anatomy & Physiology','Insulin is produced by:','Pancreatic beta cells',['Alpha cells','Delta cells','Acinar cells'],'β-cells of islets.'),
+  make('Anatomy & Physiology','Cranial nerve X is the:','Vagus nerve',['Trigeminal','Facial','Glossopharyngeal'],'CN X supplies parasympathetic fibers.'),
+  make('Anatomy & Physiology','SA node sets the:','Heart rate',['Stroke volume','Afterload','Hematocrit'],'Primary pacemaker.'),
+  make('Anatomy & Physiology','Erythropoietin is secreted mainly by the:','Kidneys',['Liver','Spleen','Bone marrow'],'Hypoxia triggers renal EPO release.'),
+  make('Anatomy & Physiology','Stroke volume × heart rate equals:','Cardiac output',['Ejection fraction','End-diastolic volume','Mean arterial pressure'],'CO = SV × HR.'),
+  make('Anatomy & Physiology','Parasympathetic stimulation of the heart:','Decreases heart rate',['Increases contractility','Raises BP strongly','Widens QRS'],'Vagal tone slows SA node.'),
+  make('Anatomy & Physiology','Cerebellum is most responsible for:','Coordination',['Language','Hormone release','Vision acuity'],'Fine-tunes movement and balance.'),
+  make('Anatomy & Physiology','Hemoglobin primarily transports:','Oxygen',['Glucose','Calcium','Bile salts'],'Hb binds O₂ in RBCs.'),
+  make('Anatomy & Physiology','Pulmonary artery carries:','Deoxygenated blood to lungs',['Oxygenated blood to body','Lymph','CSF'],'From right ventricle to lungs.'),
+  // Public Safety (15)
+  make('Public Safety','Life safety/egress in hospitals is governed by:','NFPA 101',['NFPA 99','IEC 60601-1','OSHA 1910'],'NFPA 101 = Life Safety Code.'),
+  make('Public Safety','NFPA 99 focuses on:','Healthcare facility systems',['Food sanitation','Elevators','Consumer electronics'],'Electrical/gas/vacuum/equipment.'),
+  make('Public Safety','Line Isolation Monitor (LIM) purpose:','Alarm on hazard current estimate',['Regulate voltage','Serve as UPS','Add surge suppression'],'For isolated power in ORs.'),
+  make('Public Safety','Class C fire extinguisher is for:','Energized electrical equipment',['Metals','Cooking oils','Paper/wood'],'Nonconductive agent.'),
+  make('Public Safety','DISS fittings are used to:','Prevent gas misconnections',['Boost flow','Sterilize lines','Raise pressure'],'Diameter Index Safety System.'),
+  make('Public Safety','PISS system applies to:','Small cylinder yokes',['Wall outlets','Pipeline couplers','Vacuum hoses'],'Pin Index Safety System.'),
+  make('Public Safety','AHJ stands for:','Authority Having Jurisdiction',['Authorized Hospital Judge','Auxiliary Hazard Jacks','Assigned Hardware Job'],'Code enforcing entity.'),
+  make('Public Safety','GFCI trip threshold is about:','5–6 mA',['50–60 mA','500 mA','0.5 mA'],'Personnel protection.'),
+  make('Public Safety','ESU return pad best practice:','Broad, secure contact',['Place over bone','Near ECG leads','Insulate from skin'],'Reduce current density and burns.'),
+  make('Public Safety','IEC 60601-1 primarily covers:','Medical electrical equipment safety',['Fire codes','Elevator specs','IT cabling'],'Baseline safety standard.'),
+  make('Public Safety','Medical gas color for oxygen (US):','Green',['Yellow','Blue','Brown'],'US pipeline color coding.'),
+  make('Public Safety','Medical air pipeline color (US):','Yellow',['Black','White','Purple'],'NFPA 99 color convention.'),
+  make('Public Safety','Hazard of finger-stick sharps:','Percutaneous exposure',['Ionizing radiation','Electromigration','Hypothermia'],'Use sharps safety devices.'),
+  make('Public Safety','AAMI standards mainly cover:','Medical device standards/guidance',['Building codes','Food codes','Traffic laws'],'E.g., AAMI TIRs, ST series.'),
+  make('Public Safety','Emergency power receptacles are often:','Red',['Green','Gray','Clear'],'Red outlets denote emergency branch.'),
+  // E & E (15)
+  make('Electricity & Electronics','Ohm’s law for 120 V across 24 Ω:','5 A',['0.2 A','12 A','50 A'],'I = V/R.'),
+  make('Electricity & Electronics','Nyquist rate is at least:','Twice the highest frequency',['Equal to bandwidth','Half of center frequency','Four times harmonics'],'Sampling theorem.'),
+  make('Electricity & Electronics','Low-pass RC cutoff equals:','1/(2πRC)',['R/C','2πRC','R·C'],'Single-pole cutoff.'),
+  make('Electricity & Electronics','Differentiator output tracks:','Rate of change of input',['Amplitude only','DC offset','Phase only'],'dV/dt operation.'),
+  make('Electricity & Electronics','RS-232 logic “1” (MARK) is:','Negative voltage',['+5 V','0 V','+12 V'],'Inverted bipolar levels.'),
+  make('Electricity & Electronics','Three-phase separation angle:','120°',['60°','90°','180°'],'Evenly spaced phases.'),
+  make('Electricity & Electronics','50 Ω coax impedance relevance:','Signal matching to avoid reflections',['AC mains only','Grounding rods','Thermal noise only'],'Match source/line/load.'),
+  make('Electricity & Electronics','Kirchhoff’s current law says:','Sum of currents at a node is zero',['Sum of voltages in loop is zero','Power equals VI','Charge is quantized'],'Currents in = out.'),
+  make('Electricity & Electronics','A pull-down resistor ties input to:','Logic low',['Logic high','Analog ref','Shield only'],'Prevents floating inputs.'),
+  make('Electricity & Electronics','Twisted pair primarily reduces:','Electromagnetic interference',['DC resistance','Optical loss','Ground fault'],'Cancel common-mode noise.'),
+  make('Electricity & Electronics','Full-wave bridge output ripple is:','Twice mains frequency',['Equal to mains','Half mains','Zero'],'120 Hz ripple on 60 Hz mains.'),
+  make('Electricity & Electronics','Capacitors in series result in:','Lower equivalent capacitance',['Higher voltage across each','Higher total capacitance','Zero ESR'],'Ce = 1/(1/C1+1/C2…).'),
+  make('Electricity & Electronics','Inductors oppose:','Changes in current',['Absolute voltage','AC signals only','Radiation'],'Back EMF resists ΔI.'),
+  make('Electricity & Electronics','Op-amp ideal input impedance is:','Infinite',['Zero','50 Ω','1 kΩ'],'No input current ideally.'),
+  make('Electricity & Electronics','Thermistor with resistance ↓ as temp ↑ is:','NTC',['PTC','RTD','Zener'],'Negative temperature coefficient.'),
+  // HTF (15)
+  make('Healthcare Tech & Function','MRI uses:','Non-ionizing RF and magnetic fields',['X-rays','Gamma rays','Electron beams'],'MRI energy is non-ionizing.'),
+  make('Healthcare Tech & Function','Pulse oximetry uses:','Red and infrared light',['Blue and green','UV and IR','Orange only'],'≈660 nm and ≈940 nm.'),
+  make('Healthcare Tech & Function','End-tidal CO₂ reflects:','Alveolar CO₂ at end exhalation',['Inspired CO₂','Cardiac output directly','FiO₂'],'Capnography EtCO₂.'),
+  make('Healthcare Tech & Function','Ultrasound transducers rely on:','Piezoelectric crystals',['Photodiodes','Hall sensors','Thermistors'],'Electrical ↔ acoustic.'),
+  make('Healthcare Tech & Function','Synchronized cardioversion timing:','Just after the R-wave',['At T-wave peak','Random','At P-wave'],'Avoid vulnerable T-wave.'),
+  make('Healthcare Tech & Function','Augmented limb leads include:','aVR, aVL, aVF',['V1–V6','I, II, III only','RL lead'],'Augmented combinations.'),
+  make('Healthcare Tech & Function','EO gas sterilizes by:','Alkylating microbial DNA',['Dehydration','Oxidizing lipids','Lowering pH'],'Disrupts replication.'),
+  make('Healthcare Tech & Function','Steam sterilization example:','121 °C ~30 minutes',['60 °C 5 min','160 °C 2 min','90 °C 10 min'],'Gravity cycle.'),
+  make('Healthcare Tech & Function','Class 4 lasers can:','Injure skin and eyes',['Always eye-safe','Only heat metals','Harmless at distance'],'Highest hazard class.'),
+  make('Healthcare Tech & Function','CO₂ laser wavelength is about:','10.6 µm',['805 nm','6.8 µm','1.06 µm'],'Infrared line.'),
+  make('Healthcare Tech & Function','Defibrillator energy is measured in:','Joules',['Watts','Henrys','Farads'],'Energy delivered per shock.'),
+  make('Healthcare Tech & Function','X-ray tube anode commonly is:','Tungsten',['Copper only','Aluminum','Gold'],'High melting point target.'),
+  make('Healthcare Tech & Function','CT uses:','Ionizing X-rays',['Ultrasound','Magnetic fields only','Microwaves'],'Rotating X-ray source/detectors.'),
+  make('Healthcare Tech & Function','MRI safety zone near bore is:','Zone 4',['Zone 1','Zone 2','Zone 3'],'Highest magnetic hazard.'),
+  make('Healthcare Tech & Function','Ventilator PEEP maintains:','End-expiratory alveolar pressure',['O₂ concentration','Tidal volume only','Respiratory rate'],'Prevents alveolar collapse.'),
+  // Problem-Solving (15)
+  make('Problem-Solving','Ventilator high-pressure alarm after repositioning patient:','Check for kinks/obstruction at patient',['Raise pressure limit','Call vendor now','Silence and wait'],'Assess patient and circuit first.'),
+  make('Problem-Solving','Intermittent SpO₂ drop with good probe elsewhere; next step:','Check perfusion and placement',['Replace monitor immediately','Ignore','Reboot network'],'Perfusion/placement common cause.'),
+  make('Problem-Solving','Multiple pumps show upstream occlusion:','Common supply line clamp/kink',['Firmware bug','All catheters misplaced','Power surge'],'Shared upstream issue.'),
+  make('Problem-Solving','Defibrillator paddles won’t charge:','Only one paddle button pressed',['Battery overcharged','No patient connected','Gel too dry'],'Both buttons needed.'),
+  make('Problem-Solving','Centrifuge “walking” indicates:','Unbalanced rotor or load',['Seized bearings','Overvoltage','RF interference'],'Asymmetric mass → vibration.'),
+  make('Problem-Solving','Autoclave wet packs:','Insufficient drying or overloaded',['Wrong detergent','Gauge typo','Door label error'],'Adjust load/dry cycle.'),
+  make('Problem-Solving','ECG baseline wander usually due to:','Patient motion/loose electrodes',['60 Hz hum','Lead fracture always','Bradycardia'],'Movement/contact causes drift.'),
+  make('Problem-Solving','X-ray image too light; first check:','Exposure (mAs) setting',['Grid ratio first','Collimation screws','AEC backup only'],'Underexposure → pale image.'),
+  make('Problem-Solving','Infusion pump air-in-line persists:','Microbubbles/loose upstream connection',['Downstream occlusion','Empty bag only','Wrong drug'],'Entrained air triggers sensor.'),
+  make('Problem-Solving','Ultrasound noisy after drop:','Damaged probe element/cable',['Bad gel','Monitor brightness','Mains only'],'Element/cable defects.'),
+  make('Problem-Solving','ECG shows no signal in one lead:','Check lead wire/electrode contact',['Replace CPU','Reset nurse call','Swap printer'],'Common simple fault.'),
+  make('Problem-Solving','Defib battery not holding charge:','Run capacity test/replace pack',['Lower energy setting','Change gel','Reboot monitor'],'Batteries wear out.'),
+  make('Problem-Solving','Ventilator low tidal volume alarm:','Check circuit leaks/disconnections',['Increase PEEP first','Silence alarm','Change humidifier'],'Leak reduces delivered volume.'),
+  make('Problem-Solving','Suction regulator no vacuum:','Verify wall source & tubing',['Replace canister only','Swap gauge face','Add filter'],'Check source and connections first.'),
+  make('Problem-Solving','ESU burns at ECG site:','Poor return pad contact causing alternate path',['Too much gel','ECG lead color wrong','Room humidity'],'Current diverted via small electrodes.'),
+  // Health IT (15)
+  make('Health IT','HL7 primarily defines:','Clinical messaging formats',['Encryption suites','DB engines','RFID specs'],'HL7 v2/v3/FHIR.'),
+  make('Health IT','WPA2-Enterprise uses:','802.1X authentication',['Pre-shared key only','Open network','WEP'],'Per-user/device creds + RADIUS.'),
+  make('Health IT','DICOM is used for:','Medical imaging objects & transfer',['Pharmacy NDCs','ICD-10 coding','Vitals charting'],'Image storage/exchange standard.'),
+  make('Health IT','RJ-45 connectors are for:','Ethernet',['Fiber LC','RS-232 DB9','SMA RF'],'8P8C modular plug.'),
+  make('Health IT','Firewall core function:','Filter traffic by policy',['Encrypt disks','Patch OS','Balance loads'],'Permit/deny rules.'),
+  make('Health IT','Default device passwords should be:','Changed before deployment',['Posted on wiki','Shared widely','Left as-is'],'Defaults are public—risk.'),
+  make('Health IT','Network segmentation improves:','Fault/threat containment',['Battery life','Color depth','Fan speed'],'Reduces blast radius.'),
+  make('Health IT','Syslog is used to:','Collect device logs centrally',['Allocate IPs','Scan ports','Sync time'],'Standard logging protocol.'),
+  make('Health IT','SNMP mainly allows:','Monitoring & limited management',['Video streaming','Backups','TLS termination'],'Polling/traps for metrics.'),
+  make('Health IT','TLS primarily:','Protects data in transit',['Compresses data','Stores backups','Schedules jobs'],'Encryption + integrity + auth.'),
+  make('Health IT','VLANs help by:','Separating broadcast domains',['Boosting CPU speed','Encrypting disks','Cooling racks'],'Layer-2 segmentation.'),
+  make('Health IT','PoE provides:','Power over Ethernet cabling',['Extra bandwidth','Fiber optics','Wi‑Fi only'],'Delivers DC power with data.'),
+  make('Health IT','RADIUS is used for:','Centralized authentication',['Time sync','File sharing','Image archiving'],'AAA server for 802.1X.'),
+  make('Health IT','NTP’s purpose is:','Time synchronization',['Packet capture','DNS lookup','Load balance'],'Keeps clocks aligned.'),
+  make('Health IT','HIPAA mainly requires:','Protecting PHI privacy/security',['Using Medicare codes','Mandating EMRs','Standardizing connectors'],'Safeguards for PHI.'),
+];
+
+/*************** Exam Engine (iOS-friendly) ***************/
+const STORAGE_KEY = 'cbet_offline_ios_v1';
+const saved = load();
+const seed = saved?.seed ?? getSeed();
+const questions = saved?.questions ?? buildExam(seed);
+const state = {
+  version: '2025.08.10-ios',
+  seed,
+  questions,
+  idx: saved?.idx ?? 0,
+  answers: saved?.answers ?? {},
+  showResults: saved?.showResults ?? false,
+  startedAt: saved?.startedAt ?? nowISO(),
+  updatedAt: nowISO(),
+};
+$('#poolChip').textContent = `Pool: ${questions.length}`;
+
+function buildExam(seed){
+  return seededShuffle(POOL.map((_,i)=>i), seed).map((pi,i)=>{
+    const q = POOL[pi];
+    const order = seededShuffle([0,1,2,3], (seed+i*97)>>>0);
+    return { domain:q.domain, q:q.q, choices: order.map(k=> q.choices[k]), correct: order.indexOf(0), explanation:q.explanation };
+  });
+}
+function save(){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch{} }
+function load(){ try{ const raw=localStorage.getItem(STORAGE_KEY); return raw? JSON.parse(raw):null; }catch{ return null } }
+function resetAll(){ try{ localStorage.removeItem(STORAGE_KEY); }catch{} location.reload(); }
+
+const mount = $('#mount');
+
+function progressBar(){
+  const answered = Object.keys(state.answers).length;
+  const pct = Math.round((answered/state.questions.length)*100);
+  return `<div class="bar"><div style="width:${pct}%"></div></div><div class="small" style="margin-top:6px">Answered ${answered}/${state.questions.length} • ${pct}%</div>`;
+}
+
+function render(){
+  mount.innerHTML = '';
+  if(state.showResults){ renderResults(); return; }
+  const i = state.idx; const q = state.questions[i]; const your = state.answers[i];
+
+  const head = document.createElement('div');
+  head.className = 'row';
+  head.innerHTML = `<div class="pill">Question ${i+1}/${state.questions.length}</div>`;
+  mount.appendChild(head);
+
+  const qCard = document.createElement('div');
+  qCard.className = 'card';
+  qCard.innerHTML = `<h3 class="q">${q.q}</h3><div class="small">${q.domain}</div>`;
+
+  const opts = document.createElement('div');
+  opts.className = 'grid';
+  q.choices.forEach((c,ci)=>{
+    const btn = document.createElement('button');
+    btn.className = 'opt';
+    btn.textContent = c;
+    if(your!=null){
+      const isCorrect = ci===q.correct; const isYour = ci===your;
+      if(isCorrect) btn.classList.add('correct');
+      if(isYour && !isCorrect) btn.classList.add('incorrect');
+    }
+    btn.onclick = ()=>{ state.answers[i]=ci; state.updatedAt=nowISO(); save(); render(); };
+    opts.appendChild(btn);
+  });
+  qCard.appendChild(opts);
+
+  if(your!=null){
+    const ex = document.createElement('div');
+    ex.className = 'card';
+    ex.innerHTML = `<b>Explanation:</b> ${q.explanation}`;
+    mount.appendChild(qCard);
+    mount.appendChild(ex);
+  }else{
+    mount.appendChild(qCard);
+  }
+
+  const prog = document.createElement('div');
+  prog.innerHTML = progressBar();
+  prog.style.marginTop = '8px';
+  mount.appendChild(prog);
+
+  syncToolbar();
+}
+
+function syncToolbar(){
+  $('#btnPrev').disabled = state.idx===0;
+  $('#btnNext').disabled = state.idx===state.questions.length-1;
+}
+
+function finish(){
+  const unanswered = state.questions.length - Object.keys(state.answers).length;
+  if(unanswered>0 && !confirm(`You still have ${unanswered} unanswered. Submit anyway?`)) return;
+  state.showResults = true; state.updatedAt=nowISO(); save(); render();
+}
+
+function renderResults(){
+  let correct = 0; state.questions.forEach((q,i)=>{ if(state.answers[i]===q.correct) correct++; });
+  const total = state.questions.length; const pct = Math.round((correct/total)*100);
+
+  const sum = document.createElement('div');
+  sum.className = 'card';
+  sum.innerHTML = `<div style="font-size:18px;font-weight:700">Results</div><div class="row" style="margin-top:6px"><div class="pill">Score: ${correct}/${total}</div><div class="pill">${pct}%</div></div>`;
+  mount.appendChild(sum);
+
+  const list = document.createElement('div');
+  list.className = 'card';
+  state.questions.forEach((q,i)=>{
+    const your = state.answers[i];
+    const yourText = your!=null? q.choices[your] : '(unanswered)';
+    const corrText = q.choices[q.correct];
+    const row = document.createElement('div');
+    row.style.margin = '8px 0';
+    row.innerHTML = `<div style="font-weight:700">Q${i+1}. ${q.q}</div>
+      <div class="small">Your answer: ${yourText}</div>
+      <div class="small">Correct answer: <span style="color:var(--ok)">${corrText}</span>${your===q.correct?' ✅':''}</div>
+      <div class="small">Explanation: ${q.explanation}</div>`;
+    list.appendChild(row);
+  });
+  mount.appendChild(list);
+
+  const actions = document.createElement('div');
+  actions.className = 'actions';
+  const backBtn = document.createElement('button'); backBtn.className='btn'; backBtn.textContent='Back to Questions'; backBtn.onclick=()=>{ state.showResults=false; save(); render(); };
+  const newBtn = document.createElement('button'); newBtn.className='btn primary'; newBtn.textContent='New Randomized Exam'; newBtn.onclick=()=>{ if(confirm('Start a fresh randomized exam?')){ localStorage.removeItem(STORAGE_KEY); location.reload(); } };
+  actions.append(backBtn,newBtn);
+  mount.appendChild(actions);
+}
+
+// Toolbar events
+$('#btnPrev').onclick = ()=>{ if(state.idx>0){ state.idx--; state.updatedAt=nowISO(); save(); render(); } };
+$('#btnNext').onclick = ()=>{ if(state.idx<state.questions.length-1){ state.idx++; state.updatedAt=nowISO(); save(); render(); } };
+$('#btnFinish').onclick = finish;
+$('#btnSave').onclick = ()=>{ save(); alert('Saved on this device.'); };
+$('#btnReset').onclick = ()=>{ if(confirm('Reset answers and re-randomize?')) resetAll(); };
+
+// Start
+render();
+</script>
+</body>
+</html>
